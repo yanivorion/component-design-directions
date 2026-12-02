@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fling Tags — design directions</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500&family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+/* Layout: a quiet review sheet; six live panels in a two-column grid. Every panel keeps the original composition (title top-left, pile at the bottom, tags drop in from above) and changes only its look. */
+:root{
+  --bg:#f3f3f1; --surface:#ffffff; --fg:#16181c; --muted:#5d636d; --line:#dcdcd6; --accent:#2f5bff; --chip:#ebebe7;
+  --font-ui:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-head:"Space Grotesk","Inter",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){ --bg:#131416; --surface:#1b1d20; --fg:#eeeef0; --muted:#a0a5ae; --line:#2c2f34; --accent:#8fa6ff; --chip:#26292e; color-scheme:dark } }
+:root[data-theme="dark"]{ --bg:#131416; --surface:#1b1d20; --fg:#eeeef0; --muted:#a0a5ae; --line:#2c2f34; --accent:#8fa6ff; --chip:#26292e; color-scheme:dark }
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--font-ui);font-size:15px;line-height:1.5}
+.wrap{max-width:1180px;margin:0 auto;padding-block:40px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header{margin-bottom:28px}
+header h1{font-family:var(--font-head);font-weight:600;font-size:clamp(28px,4vw,40px);line-height:1.1;margin:0 0 10px;text-wrap:balance}
+header p{color:var(--muted);max-width:65ch;margin:0}
+.changes{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:24px 0 36px;padding:0;list-style:none}
+.changes li{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;min-width:0}
+.changes b{display:block;font-family:var(--font-head);font-weight:600;font-size:14px;margin-bottom:2px}
+.changes span{color:var(--muted);font-size:13.5px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 24px}
+@media (max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{min-width:0;display:flex;flex-direction:column;gap:12px}
+.meta{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.meta h2{font-family:var(--font-head);font-weight:600;font-size:18px;margin:0}
+.meta h2 small{color:var(--muted);font-weight:500;font-size:13px;margin-right:8px;letter-spacing:.04em}
+.meta p{margin:2px 0 0;color:var(--muted);font-size:13.5px;max-width:52ch}
+.btn{flex:none;font:500 13px var(--font-ui);color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:7px 13px;cursor:pointer}
+.btn:hover{border-color:var(--muted)} .btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips span{background:var(--chip);color:var(--muted);font-size:12px;border-radius:6px;padding:3px 8px}
+
+/* ---- the component ---- */
+.panel{position:relative;overflow:hidden;border-radius:18px;width:100%;aspect-ratio:4/3;container-type:size;background:var(--p-bg);touch-action:pan-y;user-select:none;-webkit-user-select:none;isolation:isolate}
+@media (max-width:520px){.panel{aspect-ratio:5/8}}
+.panel h3{position:absolute;left:5cqw;top:5cqw;margin:0;max-width:90%;pointer-events:none;line-height:.9;font-family:var(--p-headfont);font-weight:var(--p-headweight,700);font-size:var(--p-headsize,14cqw);letter-spacing:var(--p-headtrack,-.03em);color:var(--p-head);text-transform:var(--p-headcase,none);font-style:var(--p-headstyle,normal)}
+.tag{position:absolute;left:0;top:0;display:flex;align-items:center;justify-content:center;white-space:nowrap;height:var(--u);padding:0 calc(var(--u) * var(--p-pad,.46));border-radius:var(--p-radius,999px);font-family:var(--p-font);font-weight:var(--p-weight,600);font-size:calc(var(--u) * var(--p-fs,.44));letter-spacing:var(--p-track,0);text-transform:var(--p-case,none);font-style:var(--p-style,normal);line-height:1;cursor:grab;touch-action:none;will-change:transform;opacity:0;transition:opacity .18s linear}
+.tag.in{opacity:1}
+.tag>span{display:block;transition:transform .28s cubic-bezier(.3,1.4,.5,1)}
+.tag.flip>span{transform:rotate(180deg)}
+.tag.held{cursor:grabbing;z-index:5}
+.tag .sh{position:absolute;inset:0;border-radius:inherit;background:var(--p-shadowc,rgba(0,0,0,.25));z-index:-1;filter:blur(6px);transform:translateY(5px);opacity:0;transition:opacity .2s,transform .2s,filter .2s}
+.tag.held .sh{opacity:.8;transform:translateY(16px) scale(1.04);filter:blur(14px)}
+.panel.static .tagrow{position:absolute;left:5%;right:5%;bottom:6%;display:flex;flex-wrap:wrap;gap:calc(var(--u) * .18)}
+.panel.static .tag{position:static;cursor:default;opacity:1}
+@media (prefers-reduced-motion: reduce){.tag,.tag>span,.tag .sh{transition:none}}
+
+/* shared poster look: black ground, flat colour tags, Inter Tight Medium in black */
+.panel{--p-bg:#0a0a0a;--p-shadowc:rgba(0,0,0,.5);--p-font:"Inter Tight","Inter",sans-serif;--p-weight:500;--p-fs:.46;--p-pad:.5;--p-track:-.01em}
+.tag.arrow-r{clip-path:polygon(0 0,calc(100% - .55em) 0,100% 50%,calc(100% - .55em) 100%,0 100%);padding-right:calc(var(--u) * var(--p-pad) + .55em);border-radius:0}
+.tag.arrow-l{clip-path:polygon(.55em 0,100% 0,100% 100%,.55em 100%,0 50%);padding-left:calc(var(--u) * var(--p-pad) + .55em);border-radius:0}
+.tag.arrow-b{clip-path:polygon(.55em 0,calc(100% - .55em) 0,100% 50%,calc(100% - .55em) 100%,.55em 100%,0 50%);padding-inline:calc(var(--u) * var(--p-pad) + .55em);border-radius:0}
+.tag.slant{clip-path:polygon(.45em 0,100% 0,calc(100% - .45em) 100%,0 100%);padding-inline:calc(var(--u) * var(--p-pad) + .45em);border-radius:0}
+.tag.arrow-r .sh,.tag.arrow-l .sh,.tag.arrow-b .sh,.tag.slant .sh{display:none}
+.tag.pill{border-radius:999px}
+.x-pill{}
+.x-sq{--p-radius:0px;--p-pad:.42}
+.x-soft{--p-radius:calc(var(--u) * .18);--p-pad:.46}
+.x-caps{--p-case:uppercase;--p-track:.04em;--p-fs:.4;--p-pad:.5}
+.x-capsq{--p-case:uppercase;--p-track:.04em;--p-fs:.4;--p-radius:0px;--p-pad:.42}
+.x-lower{--p-case:lowercase;--p-fs:.5;--p-track:-.02em}
+.x-wide{--p-case:uppercase;--p-track:.16em;--p-fs:.34;--p-pad:.6;--p-radius:calc(var(--u) * .12)}
+.x-tight{--p-fs:.52;--p-track:-.04em;--p-pad:.38;--p-radius:calc(var(--u) * .1)}
+.x-tall{--p-fs:.6;--p-track:-.02em;--p-pad:.3;--p-radius:0px}
+</style></head>
+<body>
+
+<div class="wrap">
+  <header><h1>Fling Tags, sixteen directions</h1></header>
+    <div class="grid" id="grid"></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>
+<script>
+const ALL=["Branding","Strategy","Naming","Illustration","Type design","Art direction","Web design","Campaigns","Copywriting","Editorial","Packaging","Motion","Film","Social","Print","Events","Merch","Research","Pitching","Identity","Signage","Books","Apps","Posters"];
+const P=[["#ff3ea5","#111"],["#ff2d2d","#111"],["#ff7a1a","#111"],["#ffe600","#111"],["#3bd16f","#111"],["#1e5bff","#111"],["#ffc9c9","#111"],["#ffffff","#111"]];
+const SPLIT=[["linear-gradient(90deg,#ff3ea5 50%,#ffe600 50%)","#111"],["linear-gradient(90deg,#1e5bff 50%,#3bd16f 50%)","#111"],["linear-gradient(90deg,#ff7a1a 50%,#ffffff 50%)","#111"],["linear-gradient(90deg,#ffc9c9 50%,#ff2d2d 50%)","#111"],["linear-gradient(90deg,#ffe600 50%,#1e5bff 50%)","#111"],["linear-gradient(90deg,#3bd16f 50%,#ff3ea5 50%)","#111"]];
+const OUT=[["transparent","#ff3ea5","#ff3ea5"],["transparent","#ffe600","#ffe600"],["transparent","#3bd16f","#3bd16f"],["#ff2d2d","#111"],["transparent","#1e5bff","#1e5bff"],["transparent","#ff7a1a","#ff7a1a"],["transparent","#ffffff","#ffffff"],["#ffe600","#111"]];
+const DESIGNS=[
+ {id:"A",cls:"x-pill",name:"Pills",note:"Sentence case on rounded pills, 18 tags.",chips:["Sentence case","Pills","18 tags"],labels:ALL.slice(0,18),tags:P,stagger:80},
+ {id:"B",cls:"x-sq",name:"Square",note:"Sentence case on square-cornered tags, 20 tags.",chips:["Sentence case","Square","20 tags"],labels:ALL.slice(0,20),tags:P,u:.95,stagger:75},
+ {id:"C",cls:"x-soft",name:"Soft corners",note:"A small corner radius, between pill and square, 18 tags.",chips:["Sentence case","Soft corners","18 tags"],labels:ALL.slice(0,18),tags:P,stagger:80},
+ {id:"D",cls:"x-caps",name:"Caps pills",note:"Uppercase with a little tracking on pills.",chips:["Caps","Pills","20 tags"],labels:ALL.slice(0,20),tags:P,u:.95,stagger:75},
+ {id:"E",cls:"x-capsq",name:"Caps square",note:"Uppercase on square tags, packed, 24 tags; the closest to the reference in this face.",chips:["Caps","Square","24 tags"],labels:ALL,tags:P,u:.9,stagger:70},
+ {id:"F",cls:"x-lower",name:"Lowercase",note:"All lowercase, slightly larger, on pills.",chips:["Lowercase","Pills","18 tags"],labels:ALL.slice(0,18),tags:P,stagger:80},
+ {id:"G",cls:"x-wide",name:"Wide tracked",note:"Small caps-style labels with wide tracking and generous padding.",chips:["Caps, +16% tracking","Soft corners","16 tags"],labels:ALL.slice(0,16),tags:P,stagger:90},
+ {id:"H",cls:"x-tight",name:"Tight",note:"Larger type with tight tracking and little padding, so the label fills its tag.",chips:["Sentence case, tight","Soft corners","18 tags"],labels:ALL.slice(0,18),tags:P,stagger:80},
+ {id:"I",cls:"x-capsq",name:"Arrows",note:"Caps on square tags with pointed ends on about half of them.",chips:["Caps","Arrow tags","24 tags"],labels:ALL,tags:P,u:.9,stagger:70,shapes:["arrow-r","","arrow-l","","arrow-b",""]},
+ {id:"J",cls:"x-capsq",name:"Slant",note:"Caps on parallelogram tags that lean forward.",chips:["Caps","Slanted tags","24 tags"],labels:ALL,tags:P,u:.9,stagger:70,shapes:["slant"]},
+ {id:"K",cls:"x-capsq",name:"Mixed",note:"Squares, pills, arrows and slants in one pile, all the same height.",chips:["Caps","Mixed shapes","24 tags"],labels:ALL,tags:P,u:.9,stagger:70,shapes:["arrow-r","pill","","slant","arrow-b","pill","arrow-l",""]},
+ {id:"L",cls:"x-sq",name:"Outline",note:"Hollow tags in the palette colours with matching text; every fourth one filled.",chips:["Sentence case","Outlines + fills","20 tags"],labels:ALL.slice(0,20),tags:OUT,u:.95,stagger:75},
+ {id:"M",cls:"x-soft",name:"Stamp",note:"Every tag gets a thick white keyline, like stickers on a black wall.",chips:["Sentence case","White keylines","16 tags"],labels:ALL.slice(0,16),tags:P.map(c=>[c[0],c[1],"#ffffff"]),stagger:90},
+ {id:"N",cls:"x-pill",name:"Stripe",note:"Each pill split into two palette colours down the middle.",chips:["Sentence case","Two-colour pills","18 tags"],labels:ALL.slice(0,18),tags:SPLIT,stagger:80},
+ {id:"O",cls:"x-tall",name:"Tall",note:"Bigger tags with large type and tight padding; eleven fit.",chips:["Sentence case","Tall tags","11 tags"],labels:ALL.slice(0,11),tags:P,u:1.35,stagger:120},
+ {id:"P",cls:"x-pill",name:"Giant",note:"Eight oversized pills that fill the panel.",chips:["Sentence case","Oversized","8 tags"],labels:["Branding","Strategy","Motion","Naming","Film","Type","Copy","Social"],tags:P,u:1.7,stagger:200}
+];
+const {Engine,Bodies,Body,Composite,Constraint,Sleeping,Events}=Matter;
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const grid=document.getElementById("grid");
+const sims=[];
+const rnd=(a,b)=>a+Math.random()*(b-a);
+
+function makeCard(d){
+  const card=document.createElement("section");card.className="card";
+  card.innerHTML=`<div class="panel ${d.cls}" aria-label="Design ${d.id}, ${d.name}"></div>
+  <div class="meta"><h2><small>${d.id}</small>${d.name}</h2><button class="btn" type="button" id="reset-${d.id}">Drop again</button></div>`;
+  grid.appendChild(card);
+  const sim=createSim(card.querySelector(".panel"),d);
+  card.querySelector(".btn").addEventListener("click",()=>sim.build());
+  sims.push(sim);
+}
+
+function createSim(panel,d){
+  let engine,items=[],timers=[],visible=false,started=false,drag=null,W=0,H=0,U=0;
+  function clear(){timers.forEach(clearTimeout);timers=[];items.forEach(i=>i.el.remove());items=[];panel.querySelectorAll(".tagrow").forEach(n=>n.remove());drag=null}
+  function tagEl(i){
+    const c=d.tags[i%d.tags.length];const el=document.createElement("div");el.className="tag";
+    const sh=document.createElement("i");sh.className="sh";el.appendChild(sh);
+    const sp=document.createElement("span");sp.textContent=d.labels[i];el.appendChild(sp);
+    el.style.background=c[0];el.style.color=c[1];
+    if(c[2]==="rim")el.classList.add("rim");else if(c[2])el.style.border=`${Math.max(1.5,U*.045)}px solid ${c[2]}`;
+    if(d.shapes){const sh=d.shapes[i%d.shapes.length];if(sh)el.classList.add(sh)}
+    return el;
+  }
+  function build(){
+    clear();
+    const r=panel.getBoundingClientRect();W=r.width;H=r.height;
+    U=Math.round(Math.max(28,Math.min(50,W*.082))*(d.u||1));panel.style.setProperty("--u",U+"px");
+    if(reduce){panel.classList.add("static");const row=document.createElement("div");row.className="tagrow";
+      d.labels.forEach((_,i)=>{const el=tagEl(i);el.classList.add("in");el.style.transform=`rotate(${[-3,2,-1,3,-2,1][i%6]}deg)`;row.appendChild(el)});panel.appendChild(row);return}
+    engine=Engine.create({enableSleeping:true,positionIterations:10,velocityIterations:8});
+    engine.gravity.y=1.6;
+    const t=200,o={isStatic:true,friction:.9,restitution:0},x0=0,pad=5;
+    Composite.add(engine.world,[Bodies.rectangle((x0+W)/2,H-pad+t/2,W+2*t,t,o),Bodies.rectangle(x0+pad-t/2,H/2-H,t,H*4,o),Bodies.rectangle(W-pad+t/2,H/2-H,t,H*4,o),Bodies.rectangle(W/2,-H*3-t/2,W+2*t,t,o)]);
+    Events.on(engine,"collisionStart",ev=>{for(const p of ev.pairs){const n=p.collision.normal,v=p.bodyA.velocity,w=p.bodyB.velocity;const rel=Math.abs((v.x-w.x)*n.x+(v.y-w.y)*n.y);if(rel<3)continue;const sq=Math.min(.22,(rel-3)*.03);for(const b of[p.bodyA,p.bodyB]){const it=b.plugin.it;if(!it)continue;it.sq=Math.max(it.sq,sq);it.sqa=Math.atan2(n.y,n.x)-b.angle}}});
+    const order=d.labels.map((_,i)=>i).sort(()=>Math.random()-.5);
+    order.forEach((i,k)=>timers.push(setTimeout(()=>{
+      const el=tagEl(i);panel.appendChild(el);const w=el.offsetWidth,h=el.offsetHeight;
+      const cs=getComputedStyle(el),rad=Math.min(parseFloat(cs.borderTopLeftRadius)||0,h/2-.5);
+      const x=x0+w/2+10+Math.random()*Math.max(1,W-x0-w-20);
+      const b=Bodies.rectangle(x,-h*1.2,w,h,{chamfer:rad>1?{radius:rad}:undefined,restitution:.3,friction:.6,frictionStatic:.9,frictionAir:.012,density:.003,angle:rnd(-.35,.35)});
+      Body.setVelocity(b,{x:rnd(-1.3,1.3),y:4.3});Body.setAngularVelocity(b,rnd(-.057,.057));
+      Composite.add(engine.world,b);const it={el,b,w,h,sq:0,sqa:0};b.plugin.it=it;items.push(it);
+      requestAnimationFrame(()=>el.classList.add("in"));
+      el.addEventListener("pointerdown",e=>grab(e,b,el));
+    },140+k*(d.stagger||90))));
+    started=true;
+  }
+  function pt(e){const r=panel.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
+  function grab(e,b,el){
+    e.preventDefault();const p=pt(e);Sleeping.set(b,false);
+    const c=Constraint.create({pointA:p,bodyB:b,pointB:{x:p.x-b.position.x,y:p.y-b.position.y},length:0,stiffness:.16,damping:.12});
+    c.angleB=b.angle;Composite.add(engine.world,c);drag={c,el,b,id:e.pointerId};el.classList.add("held");
+    try{el.setPointerCapture(e.pointerId)}catch(_){}
+    const move=ev=>{if(!drag||ev.pointerId!==drag.id)return;const q=pt(ev);drag.c.pointA.x=Math.max(-40,Math.min(W+40,q.x));drag.c.pointA.y=Math.max(-40,Math.min(H+40,q.y));Sleeping.set(b,false)};
+    const up=ev=>{if(!drag||ev.pointerId!==drag.id)return;Composite.remove(engine.world,drag.c);el.classList.remove("held");drag=null;
+      el.removeEventListener("pointermove",move);el.removeEventListener("pointerup",up);el.removeEventListener("pointercancel",up)};
+    el.addEventListener("pointermove",move);el.addEventListener("pointerup",up);el.addEventListener("pointercancel",up);
+  }
+  function step(){
+    if(!visible||!engine||reduce)return;
+    Engine.update(engine,1000/120);Engine.update(engine,1000/120);
+    for(const it of items){const b=it.b,p=b.position;
+      if(!b.isSleeping&&Math.abs(b.angularVelocity)>.02&&!(drag&&drag.b===b))Body.setAngularVelocity(b,b.angularVelocity*.985);
+      if(p.y>H+300||p.x<-300||p.x>W+300||p.y<-H*3.2){Body.setPosition(b,{x:W*.5,y:-it.h});Body.setVelocity(b,{x:0,y:0})}
+      it.sq*=.86;const s=it.sq>.004?it.sq:0;
+      const squash=s?` rotate(${it.sqa}rad) scale(${1-s},${1+s*.6}) rotate(${-it.sqa}rad)`:"";
+      it.el.style.transform=`translate(${p.x-it.w/2}px,${p.y-it.h/2}px) rotate(${b.angle}rad)${squash}`;
+      if(b.speed<.4&&Math.abs(b.angularVelocity)<.01){const c=Math.cos(b.angle);if(c<-.15&&!it.f){it.f=true;it.el.classList.add("flip")}else if(c>.15&&it.f){it.f=false;it.el.classList.remove("flip")}}
+    }
+  }
+  new IntersectionObserver(es=>{visible=es[0].isIntersecting;if(visible&&!started)build()},{threshold:.2}).observe(panel);
+  let rw=0,rt;new ResizeObserver(es=>{const w=Math.round(es[0].contentRect.width);if(!rw){rw=w;return}if(Math.abs(w-rw)>4){rw=w;clearTimeout(rt);rt=setTimeout(()=>{if(started)build()},200)}}).observe(panel);
+  return{build,step};
+}
+function start(){DESIGNS.forEach(makeCard);(function loop(){for(const s of sims)s.step();requestAnimationFrame(loop)})()}
+(document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(start,start);
+</script>
+
+</body></html>
