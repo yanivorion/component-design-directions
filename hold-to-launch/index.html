@@ -25,7 +25,7 @@
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--fg);font-family:var(--font-ui);font-size:15px;line-height:1.5}
 .wrap{max-width:1180px;margin:0 auto;padding-block:40px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-header h1{font-family:var(--font-head);font-weight:600;font-size:clamp(28px,4vw,40px);line-height:1.1;margin:0 0 10px;text-wrap:balance}
+header h1{font-family:var(--font-head);font-weight:600;font-size:clamp(28px,4vw,40px);line-height:1.1;margin:0 0 32px;text-wrap:balance}
 header p{color:var(--muted);max-width:65ch;margin:0}
 .changes{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:28px 0 40px;padding:0;list-style:none}
 .changes li{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;min-width:0}
@@ -199,14 +199,7 @@ header p{color:var(--muted);max-width:65ch;margin:0}
 <div class="wrap">
   <header>
     <h1>Hold To Launch, six directions</h1>
-    <p>Every panel is live. Press and hold the disc with a mouse or finger, or focus it and hold Space or Enter. Let go early and it drains; let go at 100 and it launches, then Again brings it back. Narrow the window below 720px to see each one stack.</p>
   </header>
-  <ul class="changes">
-    <li><b>Lines, long and slick</b><span>The fussy tick ring is gone. Where a direction uses lines they are long slim rays that run to the panel edge and carry the charge.</span></li>
-    <li><b>Typography</b><span>Six display faces with a real scale: one huge element, one headline, one quiet line of copy.</span></li>
-    <li><b>One composition</b><span>The circle organises the whole frame. Rings, rays or liquid cross the panel and the type is cut, flipped or held by them.</span></li>
-    <li><b>Behaviour kept</b><span>The charge ramp, drain, springs, tremble, squash, launch, burst, drop-back, labels and reduced motion use the real component’s numbers and default copy.</span></li>
-  </ul>
 
   <div class="grid">
 
@@ -225,8 +218,7 @@ header p{color:var(--muted);max-width:65ch;margin:0}
         <div class="done"><p>You are on the list. We will write the moment doors open.</p><button class="reset" type="button" id="reset-a">Again</button></div>
         <span class="sr" aria-live="polite"></span>
       </div></div>
-      <div class="meta"><h2><small>A</small>Ring Stack</h2><p>The counter moves into the black core and the charge is four flat bands that swell outward until orange fills the frame. Type flips to ink as the rings pass under it.</p></div>
-      <div class="chips"><span>Unbounded + DM Sans</span><span>Ink, yellow, greige, pearly purple, flame orange</span><span>Reference 1: DROP rings</span></div>
+      <div class="meta"><h2><small>A</small>Ring Stack</h2></div>
     </section>
 
     <section class="card">
@@ -242,8 +234,7 @@ header p{color:var(--muted);max-width:65ch;margin:0}
         <div class="done"><p><span class="plate">You are on the list. We will write the moment doors open.</span></p><button class="reset plate" type="button" id="reset-b">Again</button></div>
         <span class="sr" aria-live="polite"></span>
       </div></div>
-      <div class="meta"><h2><small>B</small>Sunburst</h2><p>Forty-eight long slim rays light clockwise and shoot through the ring gaps to the panel edge. Condensed poster type is knocked out of the burst, and on launch the whole burst fires outward.</p></div>
-      <div class="chips"><span>Big Shoulders Display</span><span>Dark brown, magenta, cream</span><span>Reference 2: sunburst poster</span></div>
+      <div class="meta"><h2><small>B</small>Sunburst</h2></div>
     </section>
 
     <section class="card">
@@ -259,8 +250,7 @@ header p{color:var(--muted);max-width:65ch;margin:0}
         <div class="done"><p>You are on the list. We will write the moment doors open.</p><button class="reset" type="button" id="reset-c">Again</button></div>
         <span class="sr" aria-live="polite"></span>
       </div></div>
-      <div class="meta"><h2><small>C</small>Tangent</h2><p>The button is the black dot. Seven flat circles grow from its tangent point, one after another, until red covers the panel, and the launch fires along that same axis instead of upward.</p></div>
-      <div class="chips"><span>Fraunces + DM Sans</span><span>Off-white, mint to red pastels, ink</span><span>Reference 3: nested circles</span></div>
+      <div class="meta"><h2><small>C</small>Tangent</h2></div>
     </section>
 
     <section class="card">
@@ -278,8 +268,7 @@ header p{color:var(--muted);max-width:65ch;margin:0}
         <div class="done"><p>You are on the list. We will write the moment doors open.</p><button class="reset" type="button" id="reset-d">Again</button></div>
         <span class="sr" aria-live="polite"></span>
       </div></div>
-      <div class="meta"><h2><small>D</small>Horizon</h2><p>A half sun sits on a horizon line and its rays sweep left to right like a gauge. Counter and message live in a solid band below the line, so the frame reads as one poster split in two.</p></div>
-      <div class="chips"><span>Archivo Expanded</span><span>Cobalt, yellow, white</span><span>Reference 2 rays + reference 1 yellow</span></div>
+      <div class="meta"><h2><small>D</small>Horizon</h2></div>
     </section>
 
     <section class="card">
@@ -295,8 +284,7 @@ header p{color:var(--muted);max-width:65ch;margin:0}
         <div class="done"><p>You are on the list. We will write the moment doors open.</p><button class="reset" type="button" id="reset-e">Again</button></div>
         <span class="sr" aria-live="polite"></span>
       </div></div>
-      <div class="meta"><h2><small>E</small>Flood</h2><p>The liquid leaves the disc and fills the whole panel. Type inverts in exact register as the surface passes, and the disc becomes a lens showing the same surface in opposite colours. Long level lines replace the ticks.</p></div>
-      <div class="chips"><span>Bricolage Grotesque + DM Sans</span><span>Desert white, ink, flame orange, yellow</span><span>Current liquid + reference 1 palette</span></div>
+      <div class="meta"><h2><small>E</small>Flood</h2></div>
     </section>
 
     <section class="card">
@@ -313,8 +301,7 @@ header p{color:var(--muted);max-width:65ch;margin:0}
         <div class="done"><p><span class="plate">You are on the list. We will write the moment doors open.</span></p><button class="reset plate" type="button" id="reset-f">Again</button></div>
         <span class="sr" aria-live="polite"></span>
       </div></div>
-      <div class="meta"><h2><small>F</small>Orbit</h2><p>The headline is set on a ring around the disc and turns as it charges. Seventy-two hairlines run from the ring to the edges and thicken clockwise, so the lines themselves are the meter.</p></div>
-      <div class="chips"><span>Syne + DM Sans</span><span>Mint, ink</span><span>Reference 2 rays + reference 1 swatch</span></div>
+      <div class="meta"><h2><small>F</small>Orbit</h2></div>
     </section>
 
   </div>
