@@ -79,6 +79,7 @@ header p{color:var(--muted);max-width:68ch;margin:0 0 6px}
   background:radial-gradient(circle at 34% 26%,var(--c-hi),var(--c-mid) 48%,var(--c-lo) 100%);
   box-shadow:inset 0 0 0 2px var(--c-rim),inset 0 0 0 5px var(--c-mid),inset 0 0 0 6px var(--c-lo),0 2px 0 var(--c-lo),0 var(--sh,9px) calc(var(--sh,9px)*1.5) rgba(0,0,0,.4)}
 .coin::before{content:"";position:absolute;inset:0;border-radius:50%;background:repeating-conic-gradient(var(--c-lo) 0 4deg,#0000 4deg 9deg);-webkit-mask:radial-gradient(closest-side,#0000 88%,#000 90%);mask:radial-gradient(closest-side,#0000 88%,#000 90%);opacity:.55}
+.coin{transition:opacity .18s ease}
 .coin.on{opacity:1}
 .coin.down{--sh:2px}
 .coin.touch{width:38px;height:38px;margin:-19px 0 0 -19px;font-size:17px}
@@ -520,7 +521,7 @@ function createScratch(stage,d){
       if(Math.abs(ck.tt-ck.tilt)>.15||Math.abs(ck.tt-rest)>.15)active=true;
     }
     if(dirty&&mask){compose();dirty=false}
-    if(active&&inView)raf=requestAnimationFrame(frame);else last=0;
+    if(active&&inView){if(!raf)raf=requestAnimationFrame(frame)}else if(!raf)last=0;
   }
 
   /* pointer */
@@ -550,7 +551,7 @@ function createScratch(stage,d){
     if(state!=="idle"||auto||pw<4)return;refocus=fromBtn;
     if(RM.matches){triggerReveal();return}
     geo();const regs=(d.regions||((w,h)=>[{x:w/2,y:h/2,rx:w*.46,ry:h*.46}]))(pw,ph),bw=base()*1.25,segs=[];let t=0,prev=null;
-    for(const r of regs){const n=Math.max(4,Math.round(1.6*r.ry/(bw*.6))),a=rubPoint(r,0,n),from=prev||[a[0]-14,a[1]-20],hd=prev?260:220;segs.push({k:0,t0:t,t1:t+hd,a:from,b:a});t+=hd;const dur=(regs.length>1?150:280)+n*118;segs.push({k:1,t0:t,t1:t+dur,r,n});t+=dur;prev=rubPoint(r,1,n)}
+    for(const r of regs){const n=Math.max(4,Math.round(1.6*r.ry/(bw*.6))),a=rubPoint(r,0,n),from=prev||[a[0]-14,a[1]-20],hd=prev?260:220;segs.push({k:0,t0:t,t1:t+hd,a:from,b:a});t+=hd;const dur=(regs.length>1?170:300)+n*150;segs.push({k:1,t0:t,t1:t+dur,r,n});t+=dur;prev=rubPoint(r,1,n)}
     drawing=false;stampIdx=Math.floor(Math.random()*3);const s0=segs[0].a;const lastRub=segs[segs.length-1];auto={t0:performance.now(),tp:0,segs,total:t,gate:lastRub.t0+(lastRub.t1-lastRub.t0)*.5,px:s0[0],py:s0[1],pd:false};
     rvBtn.setAttribute("aria-disabled","true");const q=toStage(s0[0],s0[1]);ck.x=q[0];ck.y=q[1];coinShow(true);kick();
   }
