@@ -1,7 +1,10 @@
 # Component design directions
 
-Live design-direction prototypes.
+Live design-direction prototypes, as one library with tag filters:
+https://yanivorion.github.io/component-design-directions/
 
-- [Hold To Launch, six directions](https://yanivorion.github.io/component-design-directions/hold-to-launch/)
-- [Scratch Coupon, six directions](https://yanivorion.github.io/component-design-directions/scratch-coupon/)
-- [Blow Away Headline, eighteen directions](https://yanivorion.github.io/component-design-directions/blow-away-headline/)
+The home page lists every direction of every component. Each preview is the
+component's own page opened with `?only=<letter>`, which shows that one direction.
+
+Full pages: `hold-to-launch/`, `scratch-coupon/`, `blow-away-headline/` (plus `-2/`, `-3/`),
+`fling-tags/`, `clap-gallery/`, and `clap-gallery-options/` (Long Gallery and Ring only).

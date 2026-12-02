@@ -180,4 +180,15 @@ function start(){DESIGNS.forEach(makeCard);(function loop(){for(const s of sims)
 (document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(start,start);
 </script>
 
+<script data-library-embed>
+(function(){var m=/[?&]only=([A-Za-z])(?:&|$)/.exec(location.search);if(!m)return;var L=m[1].toUpperCase();
+var tries=0;function run(){var hit=null;[].forEach.call(document.querySelectorAll('.meta h2 small'),function(x){if(!hit&&x.textContent.trim()===L)hit=x});if(!hit){if(tries++<60)setTimeout(run,100);return}
+  var c=hit;while(c.parentNode&&!(c.parentNode.classList&&c.parentNode.classList.contains('grid')))c=c.parentNode;if(!c.parentNode)return;
+  for(var n=c;n&&n!==document.body;n=n.parentNode)[].forEach.call(n.parentNode.children,function(s){if(s!==n&&!/^(SCRIPT|STYLE|LINK)$/.test(s.tagName))s.classList.add('lib-off')});
+  var st=document.createElement('style');st.textContent='html .lib-off.lib-off.lib-off{display:none!important}html.only,html.only body{margin:0;overflow:hidden;background:transparent}html.only .wrap{padding:0!important;margin:0!important;max-width:none!important}html.only .grid{display:block!important;margin:0!important;padding:0!important}html.only .grid>*{margin:0!important}';
+  document.head.appendChild(st);document.documentElement.classList.add('only');
+  var last=0,send=function(){var h=Math.ceil(c.getBoundingClientRect().height);if(h&&h!==last){last=h;try{parent.postMessage({cddOnly:location.pathname+location.search,h:h},location.origin)}catch(e){}}};
+  if(window.ResizeObserver)new ResizeObserver(send).observe(c);send();setTimeout(send,400);setTimeout(send,1500)}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run);else run()})();
+</script>
 </body></html>
