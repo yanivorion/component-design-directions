@@ -502,19 +502,31 @@ header p{color:var(--muted);max-width:65ch;margin:0}
 @property --fl{syntax:"<number>";inherits:true;initial-value:0}
 @keyframes m-float{0%{--fl:-1}50%{--fl:1}100%{--fl:-1}}
 .r-m{--shade-max:0;--spill-k:1}
-.r-m .view{--h:60;--pp:120;--po:50% 30%;--w:10;--hh:13;--x:45;--y:15;--st:30;--R:33}
-.r-m .wallbox{background:radial-gradient(ellipse 60% 55% at 50% 46%,#fff 0,#fff 45%,#f3f2ef 100%)}
+.r-m .view{--h:60;--pp:150;--po:50% 28%;--w:10;--hh:13;--x:45;--y:15;--st:30;--R:33}
+/* studio: a pale cove, a floor that takes shadow and reflection, film grain and a lens vignette */
+.r-m .wallbox{background:linear-gradient(rgba(0,0,0,0) 52%,rgba(40,42,50,.07) 100%),radial-gradient(ellipse 75% 60% at 50% 34%,#fcfcfb 0,#efeeec 52%,#d9d8d4 100%)}
 .r-m .wall{transform:translateZ(calc(var(--R) * -1.1cqw)) rotateX(calc((-24 + var(--py) * 3.5 + var(--fl) * .8) * 1deg)) rotateY(calc((var(--px) * 7 + var(--fl) * 1.6) * 1deg));transition:--px .9s cubic-bezier(.16,.8,.24,1),--py .9s cubic-bezier(.16,.8,.24,1)}
 .r-m.vis .wall{animation:m-float 11s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.r-m.vis .wall{animation:none}.r-m .wall{transition:none}}
-.r-m .f1{left:22cqw;top:33cqw;width:56cqw;height:16cqw;border-radius:50%;background:radial-gradient(closest-side,rgba(20,20,30,.16),rgba(20,20,30,.05) 60%,rgba(20,20,30,0));opacity:calc(.35 + .65 * var(--lit));filter:blur(1.2cqw)}
+.r-m .flr{position:absolute;display:block;pointer-events:none;left:50%;top:calc((var(--y) + var(--hh)) * 1cqw + .2cqw);width:96cqw;height:96cqw;margin:-48cqw 0 0 -48cqw;border-radius:50%;transform:rotateX(90deg);
+  background:radial-gradient(closest-side,rgba(20,22,30,.10) 0,rgba(20,22,30,.06) 50%,rgba(20,22,30,.30) 66%,rgba(20,22,30,.34) 70%,rgba(20,22,30,.12) 80%,rgba(20,22,30,0) 97%);opacity:calc(.45 + .55 * var(--lit))}
+.r-m .f1{display:none}
+.r-m .f3{inset:0;opacity:.11;mix-blend-mode:multiply;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E")}
+.r-m .f4{inset:0;background:radial-gradient(ellipse 72% 72% at 50% 46%,rgba(0,0,0,0) 55%,rgba(18,20,28,.2) 100%)}
 .r-m .work{transform:rotateY(calc(var(--o) * 72deg));transform-style:preserve-3d}
 .r-m .work::after{display:none}
-.r-m .art,.r-m .cd{position:absolute;inset:0;background-size:cover;background-position:center;border-radius:.7cqw;overflow:hidden;outline:1px solid transparent;box-shadow:0 0 0 1px rgba(0,0,0,.1),0 .5cqw 1.2cqw rgba(20,20,40,.1)}
+/* cards: shaded per card from one key light (--hl highlight, --dk shadow), hazed with distance (--fg), mirrored in the floor */
+.r-m .art,.r-m .cd{position:absolute;inset:0;background-size:cover;background-position:center;border-radius:.7cqw;outline:1px solid transparent;
+  box-shadow:0 0 0 1px rgba(0,0,0,.14),inset .08cqw .08cqw 0 rgba(255,255,255,.4),inset -.1cqw -.1cqw 0 rgba(0,0,0,.2);
+  -webkit-box-reflect:below .25cqw linear-gradient(rgba(255,255,255,0) 58%,rgba(255,255,255,.2))}
 .r-m .cd{transform:rotateY(calc((var(--j) * (1.7 + 3.84 * var(--pool)) + var(--s) * var(--e) * var(--pool) * 9.5) * 1deg)) translateZ(calc(var(--R) * 1cqw)) rotateY(calc(64deg * (1 - var(--e) * (1 + var(--s)))))}
-.r-m .art{box-shadow:0 0 0 1px rgba(0,0,0,.1),0 calc(var(--e) * 1.6cqw) calc(.6cqw + var(--e) * 3cqw) rgba(20,20,40,calc(.1 + .14 * var(--e)));
-  transform:translateZ(calc((var(--R) + var(--e) * (1 + var(--sh) * 2.5)) * 1cqw)) rotateY(calc(64deg * (1 - var(--e)))) rotateX(calc(var(--e) * 24deg)) translateY(calc(var(--e) * -1.5cqw)) scale(calc(1 + var(--e) * (.75 + .35 * var(--pool))))}
-.r-m .art::after,.r-m .cd::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(160deg,#fff,#f1f0ed);opacity:calc(.97 * clamp(0, 1 + var(--aj,0) * .12 - var(--wl) * 1.72, 1));box-shadow:inset 0 0 0 1px rgba(0,0,0,.22)}
+.r-m .art{transform:translateZ(calc((var(--R) + var(--e) * (1 + var(--sh) * 2.5)) * 1cqw)) rotateY(calc(64deg * (1 - var(--e)))) rotateX(calc(var(--e) * 24deg)) translateY(calc(var(--e) * -1.5cqw)) scale(calc(1 + var(--e) * (.75 + .35 * var(--pool))))}
+.r-m .art::after,.r-m .cd::after{content:"";position:absolute;inset:0;border-radius:inherit;
+  background:linear-gradient(rgba(236,235,232,calc(var(--fg,0) * .62)) 0 0),
+    linear-gradient(112deg,rgba(255,255,255,calc(var(--hl,0) * .55)) 0%,rgba(255,255,255,calc(var(--hl,0) * .12)) 32%,rgba(255,255,255,0) 52%,rgba(0,0,0,calc(var(--dk,0) * .3)) 100%),
+    linear-gradient(rgba(8,10,18,calc(var(--dk,0) * .5)) 0 0),
+    linear-gradient(160deg,rgba(255,255,255,calc(.97 * clamp(0, 1 + var(--aj,0) * .12 - var(--wl) * 1.72, 1))),rgba(238,237,233,calc(.97 * clamp(0, 1 + var(--aj,0) * .12 - var(--wl) * 1.72, 1))))}
+.r-m .art{-webkit-box-reflect:below .25cqw linear-gradient(rgba(255,255,255,0) 78%,rgba(255,255,255,.1));box-shadow:0 0 0 1px rgba(0,0,0,.14),inset .08cqw .08cqw 0 rgba(255,255,255,.4),inset -.1cqw -.1cqw 0 rgba(0,0,0,.2),0 calc(var(--e) * 2cqw) calc(.6cqw + var(--e) * 4cqw) rgba(20,20,40,calc(.1 + .2 * var(--e)))}
 
 /* N Drum */
 .r-n .view{--h:50;--pp:95;--w:30;--hh:30;--x:35;--y:8;--st:34;--R:34}
@@ -1009,7 +1021,15 @@ const CFG={
   f:{count:i=>'#'+(i+1)+' of '+N},
   s:hall({}),t:hall({name:'White cube'}),u:hall({name:'Salon'}),v:hall({name:'Bunker'}),w:hall({name:'Arcade'}),x:hall({name:'Partitions',yk:8,xk:-9,czo:-10,face:true}),y:hall({name:'After hours',end:'EXIT',torch:true}),
   z:hall({name:'Free walk',free:true,dip:.3,extra:()=>[['f','Walk forward','&uarr;'],['tl','Turn left','&larr;'],['b','Walk back','&darr;'],['tr','Turn right','&rarr;']].map(b=>'<button type="button" data-mv="'+b[0]+'" aria-label="'+b[1]+'">'+b[2]+'</button>').join('')}),
-  m:{count:i=>(i+1)+' / '+N,label:spLabel,cards:6,spring:[58,15.2],soft:true,dip:.2,tilt:true},n:{count:i=>(i+1)+' / '+N,label:spLabel},o:{count:i=>(i+1)+' / '+N,label:spLabel},
+  m:{count:i=>(i+1)+' / '+N,label:spLabel,cards:6,spring:[58,15.2],soft:true,dip:.2,tilt:true,inwall:'<i class="flr"></i>',
+    /* per-card light, haze and focus: the look of a rendered frame, computed from each card's place on the ring */
+    measure(R){if(R.cards)return;R.cards=[];R.works.forEach((w,k)=>w.querySelectorAll('.art,.cd').forEach(el=>R.cards.push({el,k,j:+el.style.getPropertyValue('--j')||0,s:+el.style.getPropertyValue('--s')||0,b:-1})))},
+    frame(R,pos,ch){if(!R.cards)return;const D=Math.PI/180,L=-38*D;
+      for(const c of R.cards){const o=c.k-pos,a=Math.max(0,1-Math.abs(o)),e=a*a*a*(a*(a*6-15)+10);
+        const A=(o*72+(c.j?c.j*(1.7+3.84*ch.pool)+c.s*e*ch.pool*9.5:0))*D,n=A+64*(c.j?1-e*(1+c.s):1-e)*D;
+        const z=Math.cos(A),lam=Math.abs(Math.cos(n-L)),fg=Math.max(0,(.55-z)/1.55)*(c.j?1:1-e),st=c.el.style;
+        st.setProperty('--hl',(Math.pow(lam,3)*(.35+.65*(z+1)/2)).toFixed(3));st.setProperty('--dk',((1-lam)*.85+(c.j&&e>0?e*.12:0)).toFixed(3));st.setProperty('--fg',fg.toFixed(3));
+        const b=fg>.8?3:fg>.55?2:fg>.3?1:0;if(b!==c.b){c.b=b;st.filter=b?'blur('+[0,.35,.8,1.5][b]+'px)':''}}}},n:{count:i=>(i+1)+' / '+N,label:spLabel},o:{count:i=>(i+1)+' / '+N,label:spLabel},
   p:{count:i=>(i+1)+' / '+N,label:spLabel},q:{count:i=>(i+1)+' / '+N,label:spLabel},r:{count:i=>(i+1)+' / '+N,label:spLabel},
   g:{count:i=>(i+1)+' / '+N,label:(w,i)=>'<div class="acq">'+acq(w)+'</div><h3 class="lt">'+w.t+'</h3><div class="tabs" aria-hidden="true"><span class="on">Details</span><span>Story</span><span>Files</span><span class="no">'+(i+1)+' / '+N+'</span></div><div class="det"><p class="la">'+w.a+', '+w.y+'</p><p class="lm">'+w.m+'</p><p class="ls">'+w.s+'</p></div><div class="big"><span>'+ym(w)+'</span><i>'+p2(w.d[2])+'</i></div>'},
   h:{count:i=>(i+1)+' / '+N,label:(w,i)=>'<div class="big"><span>'+ym(w)+'</span><i>'+p2(w.d[2])+'</i></div><div class="col"><div class="no">No. '+(i+1)+' of '+N+'</div><h3 class="lt">'+w.t+'</h3><p class="ls">'+w.s+'</p><div><p class="la">'+w.a+', '+w.y+'</p><p class="lm">'+w.m+'</p></div></div>'},
